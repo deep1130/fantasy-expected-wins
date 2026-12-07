@@ -181,11 +181,16 @@ export function computeExpectedWins(
     .filter((w) => w >= 1 && w <= regularSeasonWeeks)
     .sort((a, b) => a - b)
 
-  // Filter only weeks where matchups actually have points
+  // Filter only weeks where matchups actually have points (or live projected points for an in-progress week)
   const allScoredWeeks = availableWeeks.filter((w) => {
     const feed = weeks[w]
     if (!feed || !feed.matchups || feed.matchups.length === 0) return false
-    return feed.matchups.some((m) => (m.points ?? 0) > 0 || (m.custom_points ?? 0) > 0)
+    return feed.matchups.some(
+      (m) =>
+        (m.points ?? 0) > 0 ||
+        (m.custom_points ?? 0) > 0 ||
+        (w > lastScoredWeek && (m.projected_points ?? 0) > 0),
+    )
   })
 
   // Finalized weeks are those officially scored and completed by Sleeper (<= lastScoredWeek)
@@ -228,12 +233,17 @@ export function computeExpectedWins(
     const feed = weeks[week]
     const matchups = feed.matchups || []
 
-    // Map each roster's score
+    // Map each roster's score (use live projected final points for in-progress weeks when available)
+    const isLiveWeek = week > lastScoredWeek
     const weekScores: { rosterId: number; points: number; matchupId: number | null }[] = []
     for (const m of matchups) {
-      const pts = typeof m.custom_points === 'number' && Number.isFinite(m.custom_points)
+      const actualPts = typeof m.custom_points === 'number' && Number.isFinite(m.custom_points)
         ? m.custom_points
         : Number(m.points) || 0
+      const pts =
+        isLiveWeek && typeof m.projected_points === 'number' && Number.isFinite(m.projected_points)
+          ? m.projected_points
+          : actualPts
       weekScores.push({ rosterId: m.roster_id, points: pts, matchupId: m.matchup_id })
     }
 
