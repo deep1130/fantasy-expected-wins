@@ -493,9 +493,12 @@ export function computeLineupBlunders(
         for (const benchId of bench) {
           const benchPts = pointsMap[benchId] ?? 0
           const benchProj = getPlayerProj(projWeek, benchId)
-          if (benchProj !== null && benchProj < 6.5) continue
-
           const benchPositions = getPlayerPositions(playersMap, benchId)
+          const isLowFloorPos = benchPositions.some((p) =>
+            ['TE', 'K', 'DEF'].includes(p.toUpperCase()),
+          )
+          const minBenchProj = isLowFloorPos ? 4.5 : 6.5
+          if (benchProj !== null && benchProj < minBenchProj) continue
           const eligibleStarterIndices: number[] = []
           let minEligibleStarterProj = Infinity
 
@@ -577,9 +580,12 @@ export function computeLineupBlunders(
           if (dropPlayerPts === null || dropPlayerPts <= 0) continue
 
           const dropProj = getPlayerProj(projWeek, droppedPlayerId)
-          if (dropProj !== null && dropProj < 7.5) continue
-
           const dropPositions = getPlayerPositions(playersMap, droppedPlayerId)
+          const isLowFloorPos = dropPositions.some((p) =>
+            ['TE', 'K', 'DEF'].includes(p.toUpperCase()),
+          )
+          const minDropProj = isLowFloorPos ? 5.5 : 7.5
+          if (dropProj !== null && dropProj < minDropProj) continue
           const eligibleStarterIndices: number[] = []
           let minEligibleStarterProj = Infinity
 
@@ -649,10 +655,11 @@ export function computeLineupBlunders(
     }
 
     candidateBlunders.sort(
-      (a, b) => b.winsGained - a.winsGained || b.pointsGained - a.pointsGained,
+      (a, b) =>
+        b.week - a.week || b.winsGained - a.winsGained || b.pointsGained - a.pointsGained,
     )
 
-    const topChoices = candidateBlunders.slice(0, 5)
+    const topChoices = candidateBlunders
     const totalWinsGained = topChoices.reduce((sum, c) => sum + c.winsGained, 0)
     const claimerWinsCostTotal = topChoices.reduce(
       (sum, c) => sum + (c.claimerImpact?.winsLost ?? 0),
@@ -679,12 +686,15 @@ export function computeLineupBlunders(
     })
   }
 
-  summaries.sort(
-    (a, b) =>
+  summaries.sort((a, b) => {
+    const aMaxPts = a.wrongChoices.reduce((m, c) => Math.max(m, c.pointsGained), 0)
+    const bMaxPts = b.wrongChoices.reduce((m, c) => Math.max(m, c.pointsGained), 0)
+    return (
       b.totalWinsGained - a.totalWinsGained ||
       b.claimerWinsCostTotal - a.claimerWinsCostTotal ||
-      (b.wrongChoices[0]?.pointsGained ?? 0) - (a.wrongChoices[0]?.pointsGained ?? 0),
-  )
+      bMaxPts - aMaxPts
+    )
+  })
 
   return summaries
 }
