@@ -48,6 +48,7 @@ export interface WrongChoice {
   claimedByTeamName?: string | null
   dropWeek?: number
   claimerImpact?: ClaimerImpact | null
+  alternatives?: WrongChoice[]
 }
 
 export interface TeamBlunderSummary {
@@ -523,10 +524,12 @@ export function computeLineupBlunders(
           }
 
           let bestBenchChoice: WrongChoice | null = null
+          const isQbBench = benchPositions.some((p) => p.toUpperCase() === 'QB')
+          const maxBenchGap = isQbBench ? 3.5 : 2.8
           for (const sIdx of eligibleStarterIndices) {
             const sProj = getPlayerProj(projWeek, starters[sIdx])
             if (benchProj !== null && sProj !== null) {
-              if (sProj - benchProj > 2.8) continue
+              if (sProj - benchProj > maxBenchGap) continue
               if (
                 benchProj < sProj &&
                 Number.isFinite(minEligibleStarterProj) &&
@@ -610,10 +613,12 @@ export function computeLineupBlunders(
           }
 
           let bestDropChoice: WrongChoice | null = null
+          const isQbDrop = dropPositions.some((p) => p.toUpperCase() === 'QB')
+          const maxDropGap = isQbDrop ? 3.2 : 2.5
           for (const sIdx of eligibleStarterIndices) {
             const sProj = getPlayerProj(projWeek, starters[sIdx])
             if (dropProj !== null && sProj !== null) {
-              if (sProj - dropProj > 2.5) continue
+              if (sProj - dropProj > maxDropGap) continue
               if (
                 dropProj < sProj &&
                 Number.isFinite(minEligibleStarterProj) &&
@@ -650,7 +655,11 @@ export function computeLineupBlunders(
         weekChoices.sort(
           (a, b) => b.winsGained - a.winsGained || b.pointsGained - a.pointsGained,
         )
-        candidateBlunders.push(weekChoices[0])
+        const primary = weekChoices[0]
+        if (weekChoices.length > 1) {
+          primary.alternatives = weekChoices.slice(1, 4)
+        }
+        candidateBlunders.push(primary)
       }
     }
 

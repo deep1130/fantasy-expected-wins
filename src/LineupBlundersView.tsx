@@ -417,6 +417,50 @@ export function LineupBlundersView({
                       </span>
                     )}
                   </div>
+
+                  {/* Row 3: Alternative swaps that also would have won this week */}
+                  {c.alternatives && c.alternatives.length > 0 && (
+                    <div className="blunder-alt-list">
+                      {c.alternatives.map((alt, altIdx) => (
+                        <div
+                          key={`${alt.week}-${alt.starterId}-${alt.subId}-${altIdx}`}
+                          className="blunder-alt-row"
+                        >
+                          <span className="blunder-alt-label">
+                            {altIdx === 0 ? 'ALSO WORKED' : 'OR'}
+                          </span>
+                          <span className="blunder-slot-chip">
+                            {alt.blunderType === 'drop'
+                              ? `CUT W${alt.dropWeek} · ${alt.slotType}`
+                              : alt.slotType}
+                          </span>
+                          <span className="blunder-alt-text">
+                            <strong>{alt.subName}</strong>{' '}
+                            <span className="pos-text">{alt.subPoints.toFixed(2)}</span>
+                            {alt.subProjected != null && (
+                              <span className="cp-proj"> (proj {alt.subProjected.toFixed(1)})</span>
+                            )}{' '}
+                            over <strong>{alt.starterName}</strong>{' '}
+                            <span className="neg-text">{alt.starterPoints.toFixed(2)}</span>
+                            {alt.starterProjected != null && (
+                              <span className="cp-proj">
+                                {' '}
+                                (proj {alt.starterProjected.toFixed(1)})
+                              </span>
+                            )}
+                          </span>
+                          <span className="blunder-alt-gain">
+                            +{alt.pointsGained.toFixed(2)} ·{' '}
+                            {[alt.h2hFlipped && 'H2H', alt.medianFlipped && 'MED']
+                              .filter(Boolean)
+                              .join('+')}
+                            {' '}
+                            (+{alt.winsGained}W)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

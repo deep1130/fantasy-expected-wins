@@ -407,6 +407,49 @@
   font-weight: 600;
 }
 
+/* ROW 3: ALTERNATIVE SWAPS THAT ALSO FLIPPED THE SAME WEEK */
+.blunder-alt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line-subtle);
+}
+
+.blunder-alt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font: 500 10px var(--mono);
+  color: var(--muted);
+}
+
+.blunder-alt-label {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+  font: 700 8.5px var(--mono);
+  letter-spacing: 0.03em;
+}
+
+.blunder-alt-text {
+  color: var(--ink-secondary);
+}
+
+.blunder-alt-text strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.blunder-alt-gain {
+  margin-left: auto;
+  color: var(--lucky-text);
+  font: 600 10px var(--mono);
+}
+
 @media (max-width: 820px) {
   .blunder-summary-row {
     grid-template-columns: 1fr;
@@ -432,5 +475,9 @@
     align-items: flex-start;
     gap: 4px;
     padding-left: 0;
+  }
+
+  .blunder-alt-gain {
+    margin-left: 0;
   }
 }
